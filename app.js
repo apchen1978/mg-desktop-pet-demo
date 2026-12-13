@@ -1,7 +1,4 @@
-// MG Mini Demo v3 — plain JS, zero dependencies.
-// 16 states (10 original + 6 v2 expression pack), WebP-optimized assets.
-// v2 behaviors (dance/happy/think/excited/heart/blush) reuse existing art:
-// frame sequences + CSS bob/float/squash motion, no new artwork.
+// MG Cozy Desk Pet Studio — zero dependencies, WebP sprites + tabletop toys + synthesized SFX.
 (function () {
   "use strict";
 
@@ -25,7 +22,6 @@
     jump:       { frames: ["jumping/00", "jumping/01", "jumping/02", "jumping/03", "jumping/04"], delay: 110, loop: false, cls: "" },
     sleep:      { frames: ["failed/00", "failed/01", "failed/02", "failed/03", "failed/04", "failed/05", "failed/06", "failed/07"], delay: 260, loop: true, cls: "" },
     wake:       { frames: ["waiting/00", "waiting/01", "waiting/02", "waiting/03", "waiting/04", "waiting/05"], delay: 170, loop: false, cls: "" },
-    // --- v2 expression pack ---
     dance:      { frames: interleaveRun(), delay: 85, loop: true, cls: "v2-bob" },
     happy:      { frames: ["jumping/00", "jumping/01", "jumping/02", "jumping/03", "jumping/04"], delay: 110, loop: true, cls: "v2-squash" },
     think:      { frames: ["waiting/00", "waiting/01", "waiting/02", "waiting/03", "waiting/04", "waiting/05"], delay: 280, loop: true, cls: "v2-float" },
@@ -34,18 +30,101 @@
     blush:      { frames: ["blush/00", "blush/01"], delay: 400, loop: true, cls: "v2-squash" },
   };
 
+  var I18N = {
+    zh: {
+      docTitle: "MG · 暖桌小貓互動空間",
+      back: "← 回 Paul's Tradecraft 作品集",
+      title: "MG — Cozy Desk Pet",
+      badge: "16 姿態 · 桌寵互動",
+      sub: "摸摸牠、丟小魚乾或毛線球、點桌面任一處叫牠跑過來，也能切換四種書桌光影氛圍。",
+      tSunlit: "暖陽木桌", tMatcha: "森林書桌", tLamp: "深夜檯燈", tPeach: "蜜桃奶油",
+      moodLabel: "開心指數",
+      countFmt: function (n) { return "已互動 " + n + " 次"; },
+      autoOn: "🐾 自由散步：開", autoOff: "🐾 自由散步：關",
+      soundOn: "🔊 音效：開", soundOff: "🔇 音效：關",
+      hint: "點一下 MG 摸摸頭 · 點桌面任一處叫牠跑過來 · 也可以直接拖著走",
+      treat: "丟小魚乾", yarn: "丟毛線球", petMe: "摸摸頭", reset: "抱回中間",
+      shortcuts: "快捷鍵：T 小魚乾 · Y 毛線球 · W 揮手 · D 跳舞 · Esc 回中間",
+      posesTitle: "表情與動作 · 16 種姿態（含 v2 表情包）",
+      footerTag: "Cozy Desk Edition · 16 姿態＋桌面互動道具 · WebP (~0.6 MB)",
+      footerNote: "網頁互動迷你版（原作為 Python + PySide6 桌面常駐寵物）· 音效與狀態皆在瀏覽器本地運算。",
+      poses: {
+        btnWave: "👋 揮手 Wave", btnCute: "🥺 撒嬌 Cute", btnJump: "⬆️ 跳躍 Jump", btnSleep: "💤 睡覺 Sleep",
+        btnDance: "🎶 跳舞 Dance", btnHappy: "✨ 開心 Happy", btnThink: "💭 思考 Think", btnExcited: "⚡ 興奮 Excited",
+        btnHeart: "💖 愛心 Heart", btnBlush: "🌸 害羞 Blush"
+      },
+      sayPet: ["呼嚕呼嚕… 好舒服～", "再多摸一下下嘛 ♥", "被你拍到臉紅了！", "最喜歡這個書桌了 ✨"],
+      sayTreat: ["小魚乾！！我要開動了！", "好好吃！幸福滿點 ♥", "脆脆的好香～"],
+      sayYarn: ["抓到毛線球了！", "看我滾過來滾過去～", "好好玩！再丟一次 🧶"],
+      saySleep: "打瞌睡中… 點一下叫醒牠 Zzz",
+      sayWake: "揉眼睛醒來了！早安～",
+      sayCome: "噠噠噠跑過來了！",
+      sayFull: "開心破表啦！！✨🎉",
+      sayAuto: ["散步一下～", "發呆思考中…", "伸個懶腰 ✨", "嘿嘿～"]
+    },
+    en: {
+      docTitle: "MG · Cozy Desk Pet Studio",
+      back: "← Back to Paul's Tradecraft",
+      title: "MG — Cozy Desk Pet",
+      badge: "16 Poses · Interactive Desk",
+      sub: "Pet MG, toss a fish treat or yarn ball, click anywhere on the desk to call MG over, or switch cozy lighting moods.",
+      tSunlit: "Sunlit Oak", tMatcha: "Matcha Study", tLamp: "Night Lamp", tPeach: "Peach Cream",
+      moodLabel: "Happiness",
+      countFmt: function (n) { return n + " interactions"; },
+      autoOn: "🐾 Free Wander: ON", autoOff: "🐾 Free Wander: OFF",
+      soundOn: "🔊 Sound: ON", soundOff: "🔇 Sound: OFF",
+      hint: "Tap MG to pet · Click anywhere on the desk to call MG over · Or drag around",
+      treat: "Fish Treat", yarn: "Yarn Ball", petMe: "Pet Head", reset: "Center MG",
+      shortcuts: "Keys: T Treat · Y Yarn · W Wave · D Dance · Esc Center",
+      posesTitle: "Expressions & Poses · 16 States",
+      footerTag: "Cozy Desk Edition · 16 poses + interactive toys · WebP (~0.6 MB)",
+      footerNote: "Web mini edition (original desktop pet in Python + PySide6) · Local browser interaction only.",
+      poses: {
+        btnWave: "👋 Wave", btnCute: "🥺 Cute", btnJump: "⬆️ Jump", btnSleep: "💤 Sleep",
+        btnDance: "🎶 Dance", btnHappy: "✨ Happy", btnThink: "💭 Think", btnExcited: "⚡ Excited",
+        btnHeart: "💖 Heart", btnBlush: "🌸 Blush"
+      },
+      sayPet: ["Purr… so cozy~", "One more head pat please ♥", "Aww you made me blush!", "Best desk spot ever ✨"],
+      sayTreat: ["Fish cracker!! Yum!", "Crunchy & delicious ♥", "Happy tummy time!"],
+      sayYarn: ["Got the yarn ball!", "Look at it bounce~", "Again! Throw it again 🧶"],
+      saySleep: "Napping… tap MG to wake Zzz",
+      sayWake: "Yawn… good morning!",
+      sayCome: "Trotting right over!",
+      sayFull: "Max happiness unlocked!! ✨🎉",
+      sayAuto: ["Just strolling~", "Hmm, deep thoughts…", "Tiny stretch ✨", "Hehe~"]
+    }
+  };
+
   var pet = document.getElementById("pet");
   var img = document.getElementById("petImg");
   var stateLabel = document.getElementById("stateLabel");
   var stage = document.getElementById("stage");
+  var moodFill = document.getElementById("moodFill");
+  var moodPct = document.getElementById("moodPct");
+  var petCountLabel = document.getElementById("petCountLabel");
 
+  var lang = new URLSearchParams(window.location.search).get("lang") === "en" ? "en" : "zh";
   var current = "idle";
   var timer = null;
+  var labelTimer = null;
+  var moveRaf = 0;
+  var toyRaf = 0;
+  var autoTimer = null;
+  var autoWander = true;
+  var soundOn = false;
+  var audioCtx = null;
+
   var dragging = false;
   var activePointerId = undefined;
   var lastMoveX = 0;
   var movedDuringDrag = false;
-  var dragThreshold = 6; // px of movement before we consider it a drag, not a tap
+  var dragThreshold = 6;
+  var offsetX = 0;
+  var offsetY = 0;
+
+  var mood = 42;
+  var interactions = 0;
+  var activeToyEl = null;
 
   var preloaded = {};
   Object.keys(ASSETS).forEach(function (name) {
@@ -56,10 +135,114 @@
     });
   });
 
-  function setLabel(text) {
+  // --- Cozy Web Audio Synthesizer (zero files) ---
+  function ensureAudio() {
+    if (!soundOn) return null;
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+    return audioCtx;
+  }
+
+  function playTone(type) {
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var now = ctx.currentTime;
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    if (type === "pet") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(760, now + 0.12);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.start(now); osc.stop(now + 0.19);
+    } else if (type === "treat") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(587, now);
+      osc.frequency.setValueAtTime(880, now + 0.08);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.start(now); osc.stop(now + 0.25);
+    } else if (type === "boing") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.14);
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+      osc.start(now); osc.stop(now + 0.18);
+    } else if (type === "chime") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(784, now);
+      osc.frequency.setValueAtTime(1046, now + 0.09);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+      osc.start(now); osc.stop(now + 0.35);
+    }
+  }
+
+  // --- Visual Helpers ---
+  function setLabel(text, durationMs) {
+    if (labelTimer) { clearTimeout(labelTimer); labelTimer = null; }
     if (!text) { stateLabel.classList.remove("show"); return; }
     stateLabel.textContent = text;
     stateLabel.classList.add("show");
+    if (durationMs && durationMs > 0) {
+      labelTimer = setTimeout(function () { stateLabel.classList.remove("show"); }, durationMs);
+    }
+  }
+
+  function pick(arr) {
+    return Array.isArray(arr) ? arr[Math.floor(Math.random() * arr.length)] : arr;
+  }
+
+  function petCenter() {
+    var sr = stage.getBoundingClientRect();
+    var pr = pet.getBoundingClientRect();
+    return { x: pr.left - sr.left + pr.width / 2, y: pr.top - sr.top + pr.height / 2 };
+  }
+
+  function spawnParticle(x, y, glyph, color) {
+    var el = document.createElement("span");
+    el.className = "particle";
+    el.textContent = glyph;
+    el.style.left = (x + (Math.random() * 26 - 13)) + "px";
+    el.style.top = (y + (Math.random() * 14 - 7)) + "px";
+    el.style.color = color || "var(--accent)";
+    stage.appendChild(el);
+    setTimeout(function () { el.remove(); }, 1180);
+  }
+
+  function celebrateBurst() {
+    var c = petCenter();
+    var glyphs = ["♥", "✨", "♪", "★", "💛"];
+    for (var k = 0; k < 7; k++) {
+      (function (idx) {
+        setTimeout(function () {
+          spawnParticle(c.x + (idx - 3) * 14, c.y - 28, glyphs[idx % glyphs.length], idx % 2 ? "var(--gold)" : "var(--accent)");
+        }, idx * 70);
+      })(k);
+    }
+  }
+
+  function bumpMood(delta, reasonText) {
+    interactions += 1;
+    var prev = mood;
+    mood = Math.max(10, Math.min(100, mood + delta));
+    moodFill.style.width = mood + "%";
+    moodPct.textContent = mood + "%";
+    petCountLabel.textContent = I18N[lang].countFmt(interactions);
+    if (mood === 100 && prev < 100) {
+      playTone("chime");
+      celebrateBurst();
+      setLabel(I18N[lang].sayFull, 3000);
+    } else if (reasonText) {
+      setLabel(reasonText, 2400);
+    }
   }
 
   function setMotionClass(name) {
@@ -68,29 +251,34 @@
     if (cls) pet.classList.add(cls);
   }
 
+  function markPoseButton(name) {
+    var buttons = document.querySelectorAll("#poseControls button[data-state]");
+    buttons.forEach(function (b) { b.classList.toggle("is-active", b.dataset.state === name); });
+  }
+
   function play(name, label, opts) {
     if (timer) { clearTimeout(timer); timer = null; }
     current = name;
     pet.classList.toggle("running", name === "run-left" || name === "run-right");
     pet.classList.toggle("cute-mode", name === "cute");
     setMotionClass(name);
+    markPoseButton(name);
     var spec = ASSETS[name];
     var frames = preloaded[name];
     var i = 0;
-    if (label) setLabel(label); else setLabel(null);
+    if (label) setLabel(label, opts && opts.stickyLabel ? 0 : 2600);
     function step() {
       if (frames[i]) img.src = frames[i].src;
       i += 1;
       if (i >= frames.length) {
-        if (spec.loop) { i = 0; timer = setTimeout(step, spec.delay); }
-        else {
-          if (name === "sleep") {
-            current = "sleep";
-            setLabel("Sleeping — click to wake");
-            // keep showing last sleep frame
-          } else {
-            returnToIdle();
-          }
+        if (spec.loop) {
+          i = 0;
+          timer = setTimeout(step, spec.delay);
+        } else if (name === "sleep") {
+          current = "sleep";
+          setLabel(I18N[lang].saySleep, 0);
+        } else {
+          returnToIdle();
         }
       } else {
         timer = setTimeout(step, spec.delay);
@@ -104,6 +292,198 @@
     play("idle", null, {});
   }
 
+  // --- Move Pet Smoothly to Target (Walk / Run to Point) ---
+  function clampPetPosition(cx, cy) {
+    var sr = stage.getBoundingClientRect();
+    var w = pet.offsetWidth || 128;
+    var h = pet.offsetHeight || 138;
+    var minY = Math.max(h / 2 + 24, sr.height * 0.48); // keep paws comfortably around desk horizon
+    var maxY = Math.max(minY, sr.height - h / 2 - 14);
+    return {
+      x: Math.max(w / 2 + 8, Math.min(sr.width - w / 2 - 8, cx)),
+      y: Math.max(minY, Math.min(maxY, cy))
+    };
+  }
+
+  function walkTo(targetX, targetY, onArrive) {
+    if (moveRaf) cancelAnimationFrame(moveRaf);
+    var clamped = clampPetPosition(targetX, targetY);
+    var startPos = petCenter();
+    var dx = clamped.x - startPos.x;
+    var dy = clamped.y - startPos.y;
+    var dist = Math.hypot(dx, dy);
+    if (dist < 10) {
+      if (onArrive) onArrive();
+      return;
+    }
+    var dir = dx < 0 ? "run-left" : "run-right";
+    play(dir, null, {});
+    var duration = Math.min(1400, Math.max(360, dist * 3.1));
+    var startTime = performance.now();
+    var w = pet.offsetWidth || 128;
+    var h = pet.offsetHeight || 138;
+
+    function tick(now) {
+      if (dragging) { moveRaf = 0; return; }
+      var t = Math.min(1, (now - startTime) / duration);
+      var ease = 1 - Math.pow(1 - t, 2);
+      var nx = startPos.x + dx * ease;
+      var ny = startPos.y + dy * ease;
+      pet.style.left = (nx - w / 2) + "px";
+      pet.style.top = (ny - h / 2) + "px";
+      pet.style.transform = "none";
+      if (t < 1) {
+        moveRaf = requestAnimationFrame(tick);
+      } else {
+        moveRaf = 0;
+        if (onArrive) onArrive();
+        else returnToIdle();
+      }
+    }
+    moveRaf = requestAnimationFrame(tick);
+  }
+
+  // --- Petting reaction ---
+  function petMG() {
+    var c = petCenter();
+    pet.classList.remove("tap-pop");
+    void pet.offsetWidth;
+    pet.classList.add("tap-pop");
+    playTone("pet");
+    spawnParticle(c.x, c.y - 44, "♥", "#e0563a");
+    spawnParticle(c.x + 18, c.y - 36, "✨", "var(--gold)");
+    var pose = Math.random() < 0.5 ? "blush" : "heart";
+    play(pose, null, {});
+    bumpMood(8, pick(I18N[lang].sayPet));
+    setTimeout(function () { if (!dragging && !activeToyEl && current === pose) returnToIdle(); }, 2200);
+  }
+
+  // --- Interactive Toys (Fish Treat & Bouncing Yarn) ---
+  function clearActiveToy() {
+    if (toyRaf) { cancelAnimationFrame(toyRaf); toyRaf = 0; }
+    if (activeToyEl) { activeToyEl.remove(); activeToyEl = null; }
+  }
+
+  function spawnFishTreat() {
+    clearActiveToy();
+    if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
+    var sr = stage.getBoundingClientRect();
+    var c = petCenter();
+    var tx = Math.max(80, Math.min(sr.width - 80, (c.x < sr.width * 0.5 ? sr.width * (0.55 + Math.random() * 0.3) : sr.width * (0.15 + Math.random() * 0.3))));
+    var ty = Math.max(sr.height * 0.62, Math.min(sr.height - 46, sr.height * (0.68 + Math.random() * 0.14)));
+
+    var toy = document.createElement("div");
+    toy.className = "stage-toy";
+    toy.innerHTML = '<svg width="44" height="30" viewBox="0 0 44 30"><path d="M9 15 C14 5 27 5 33 13 L41 7 L39 15 L41 23 L33 17 C27 25 14 25 9 15 Z" fill="#F2B863" stroke="#5A391E" stroke-width="2.4" stroke-linejoin="round"/><circle cx="17" cy="13" r="2" fill="#5A391E"/></svg>';
+    toy.style.left = tx + "px";
+    toy.style.top = (ty - 60) + "px";
+    stage.appendChild(toy);
+    activeToyEl = toy;
+    playTone("boing");
+
+    var dropStart = performance.now();
+    function dropTick(now) {
+      var t = Math.min(1, (now - dropStart) / 340);
+      var bounce = t < 0.7 ? (t / 0.7) : (1 - Math.sin((t - 0.7) / 0.3 * Math.PI) * 0.15);
+      toy.style.top = ((ty - 60) + 60 * bounce) + "px";
+      if (t < 1 && activeToyEl === toy) {
+        toyRaf = requestAnimationFrame(dropTick);
+      } else {
+        toy.style.top = ty + "px";
+        setLabel(pick(I18N[lang].sayTreat), 1500);
+        walkTo(tx, ty - 20, function () {
+          if (activeToyEl === toy) clearActiveToy();
+          playTone("treat");
+          var nowPos = petCenter();
+          spawnParticle(nowPos.x, nowPos.y - 46, "♥", "var(--accent)");
+          spawnParticle(nowPos.x - 16, nowPos.y - 40, "🐟", "var(--gold)");
+          play("heart", null, {});
+          bumpMood(14, pick(I18N[lang].sayTreat));
+          setTimeout(function () { if (!dragging && !activeToyEl && current === "heart") returnToIdle(); }, 2200);
+        });
+      }
+    }
+    toyRaf = requestAnimationFrame(dropTick);
+  }
+
+  function spawnYarnBall() {
+    clearActiveToy();
+    if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
+    var sr = stage.getBoundingClientRect();
+    var x = sr.width * (0.2 + Math.random() * 0.6);
+    var y = sr.height * 0.66;
+    var vx = (Math.random() < 0.5 ? -1 : 1) * (2.6 + Math.random() * 1.4);
+    var vy = -4.5;
+    var floorY = Math.min(sr.height - 34, sr.height * 0.8);
+
+    var yarn = document.createElement("div");
+    yarn.className = "stage-toy";
+    yarn.innerHTML = '<svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="#E66F51" stroke="#4D2418" stroke-width="2.4"/><path d="M8 12 Q18 18 28 11 M7 20 Q18 14 29 22 M12 7 Q19 18 13 30" fill="none" stroke="#FFF2E6" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    yarn.style.left = x + "px";
+    yarn.style.top = y + "px";
+    stage.appendChild(yarn);
+    activeToyEl = yarn;
+    playTone("boing");
+
+    var rot = 0;
+    var bounces = 0;
+    function stepYarn() {
+      if (activeToyEl !== yarn) return;
+      x += vx;
+      vy += 0.34;
+      y += vy;
+      rot += vx * 5;
+      if (y >= floorY) {
+        y = floorY;
+        vy = -Math.abs(vy) * 0.62;
+        vx *= 0.88;
+        bounces += 1;
+        if (bounces <= 2) playTone("boing");
+      }
+      if (x < 34 || x > sr.width - 34) { vx = -vx; x = Math.max(34, Math.min(sr.width - 34, x)); }
+      yarn.style.left = x + "px";
+      yarn.style.top = y + "px";
+      yarn.firstChild.style.transform = "rotate(" + rot + "deg)";
+      if (bounces < 4 && Math.abs(vx) > 0.35) {
+        toyRaf = requestAnimationFrame(stepYarn);
+      } else {
+        toyRaf = 0;
+        walkTo(x, y - 22, function () {
+          if (activeToyEl === yarn) clearActiveToy();
+          playTone("treat");
+          var nowPos = petCenter();
+          spawnParticle(nowPos.x, nowPos.y - 44, "🧶", "var(--accent)");
+          spawnParticle(nowPos.x + 16, nowPos.y - 36, "✨", "var(--gold)");
+          play("happy", null, {});
+          bumpMood(12, pick(I18N[lang].sayYarn));
+          setTimeout(function () { if (!dragging && !activeToyEl && current === "happy") returnToIdle(); }, 2200);
+        });
+      }
+    }
+    toyRaf = requestAnimationFrame(stepYarn);
+  }
+
+  // --- Stage Click -> Call MG Over ---
+  stage.addEventListener("pointerdown", function (e) {
+    if (e.target.closest("#pet") || e.target.closest(".stage-hud")) return;
+    if (current === "sleep") { wake(); return; }
+    var sr = stage.getBoundingClientRect();
+    var tx = e.clientX - sr.left;
+    var ty = e.clientY - sr.top;
+    var ripple = document.createElement("span");
+    ripple.className = "tap-ripple";
+    ripple.style.left = tx + "px";
+    ripple.style.top = Math.max(sr.height * 0.56, ty) + "px";
+    stage.appendChild(ripple);
+    setTimeout(function () { ripple.remove(); }, 540);
+    setLabel(I18N[lang].sayCome, 1300);
+    walkTo(tx, Math.max(sr.height * 0.56, ty), function () {
+      play("wave", null, {});
+      bumpMood(3, null);
+    });
+  });
+
+  // --- Drag & Pet (Pointer Events) ---
   function startRunning(direction) {
     if (dragging) {
       var name = direction === "left" ? "run-left" : "run-right";
@@ -111,17 +491,16 @@
     }
   }
 
-  // Wake from sleep on click/tap (idle state follows).
   function wake() {
     if (current !== "sleep") return;
-    play("wake", "Wake!", {});
+    playTone("pet");
+    play("wake", I18N[lang].sayWake, {});
   }
-
-  // --- Drag (Pointer Events: mouse + touch) ---
-  var offsetX = 0, offsetY = 0;
 
   pet.addEventListener("pointerdown", function (e) {
     e.preventDefault();
+    e.stopPropagation();
+    if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
     dragging = true;
     movedDuringDrag = false;
     activePointerId = e.pointerId;
@@ -131,7 +510,6 @@
     offsetY = e.clientY - rect.top;
     lastMoveX = e.clientX;
     try { pet.setPointerCapture(e.pointerId); } catch (_) {}
-    // If sleeping, wait for movement before leaving sleep (tap should wake, not run).
     if (current !== "sleep") startRunning();
   });
 
@@ -142,20 +520,15 @@
     var dx = e.clientX - lastMoveX;
     if (Math.abs(e.clientX - offsetX - pet.offsetLeft) > dragThreshold || Math.abs(e.clientY - offsetY - pet.offsetTop) > dragThreshold) {
       movedDuringDrag = true;
-      // Real movement: leave sleep and run.
       if (current === "sleep") startRunning(dx < 0 ? "left" : "right");
     }
     lastMoveX = e.clientX;
     var stageRect = stage.getBoundingClientRect();
-    var x = e.clientX - stageRect.left - offsetX;
-    var y = e.clientY - stageRect.top - offsetY;
-    var w = pet.offsetWidth, h = pet.offsetHeight;
-    x = Math.max(0, Math.min(stageRect.width - w, x));
-    y = Math.max(0, Math.min(stageRect.height - h, y));
+    var x = Math.max(0, Math.min(stageRect.width - pet.offsetWidth, e.clientX - stageRect.left - offsetX));
+    var y = Math.max(0, Math.min(stageRect.height - pet.offsetHeight, e.clientY - stageRect.top - offsetY));
     pet.style.left = x + "px";
     pet.style.top = y + "px";
     pet.style.transform = "none";
-    // Directional running while dragging
     if (Math.abs(dx) > 2) startRunning(dx < 0 ? "left" : "right");
   });
 
@@ -167,8 +540,8 @@
       try { pet.releasePointerCapture(e.pointerId); } catch (_) {}
     }
     if (!movedDuringDrag) {
-      // It was a tap, not a drag: wake if sleeping, otherwise stay put.
-      if (current === "sleep") { wake(); }
+      if (current === "sleep") wake();
+      else petMG();
       return;
     }
     returnToIdle();
@@ -176,26 +549,123 @@
   pet.addEventListener("pointerup", endDrag);
   pet.addEventListener("pointercancel", endDrag);
 
-  // Click/tap on sleeping pet wakes it (backup for browsers without pointer capture).
-  pet.addEventListener("click", function () {
-    wake();
+  // --- Autonomous Cozy Life Loop ---
+  function scheduleAutoWander() {
+    if (autoTimer) clearTimeout(autoTimer);
+    if (!autoWander) return;
+    autoTimer = setTimeout(function () {
+      if (autoWander && !dragging && !activeToyEl && !moveRaf && current === "idle") {
+        var r = Math.random();
+        var sr = stage.getBoundingClientRect();
+        if (r < 0.55) {
+          var rx = sr.width * (0.2 + Math.random() * 0.6);
+          var ry = sr.height * (0.58 + Math.random() * 0.22);
+          walkTo(rx, ry, function () {
+            if (Math.random() < 0.5) play("cute", pick(I18N[lang].sayAuto), {});
+            else returnToIdle();
+          });
+        } else if (r < 0.78) {
+          play("think", pick(I18N[lang].sayAuto), {});
+          setTimeout(function () { if (current === "think" && !dragging) returnToIdle(); }, 2500);
+        } else {
+          play("wave", pick(I18N[lang].sayAuto), {});
+        }
+      }
+      scheduleAutoWander();
+    }, 6200 + Math.random() * 3500);
+  }
+
+  // --- Theme & Language ---
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    document.querySelectorAll(".theme-pill").forEach(function (btn) {
+      btn.classList.toggle("is-active", btn.dataset.themePick === theme);
+    });
+  }
+  document.querySelectorAll(".theme-pill").forEach(function (btn) {
+    btn.addEventListener("click", function () { applyTheme(btn.dataset.themePick); });
+  });
+
+  function applyLanguage() {
+    var t = I18N[lang];
+    document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+    document.title = t.docTitle;
+    document.getElementById("backLink").textContent = t.back;
+    document.getElementById("backLink").href = "https://paulstradecraft.com/" + (lang === "en" ? "?lang=en" : "") + "#gaming-world";
+    document.getElementById("uiTitle").textContent = t.title;
+    document.getElementById("uiBadge").textContent = t.badge;
+    document.getElementById("uiSubtitle").textContent = t.sub;
+    document.getElementById("moodLabel").textContent = t.moodLabel;
+    petCountLabel.textContent = t.countFmt(interactions);
+    document.getElementById("btnAuto").textContent = autoWander ? t.autoOn : t.autoOff;
+    document.getElementById("btnSound").textContent = soundOn ? t.soundOn : t.soundOff;
+    document.getElementById("langSwitch").textContent = lang === "zh" ? "EN" : "繁中";
+    document.getElementById("stageHint").textContent = t.hint;
+    document.getElementById("shortcutHint").textContent = t.shortcuts;
+    document.getElementById("posesTitle").textContent = t.posesTitle;
+    document.getElementById("footerTag").textContent = t.footerTag;
+    document.getElementById("footerNote").textContent = t.footerNote;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var k = el.dataset.i18n;
+      if (t[k]) el.textContent = t[k];
+    });
+    Object.keys(t.poses).forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.textContent = t.poses[id];
+    });
+  }
+
+  document.getElementById("langSwitch").addEventListener("click", function () {
+    lang = lang === "zh" ? "en" : "zh";
+    var url = new URL(window.location.href);
+    url.searchParams.set("lang", lang);
+    history.replaceState(null, "", url);
+    applyLanguage();
+  });
+
+  document.getElementById("btnAuto").addEventListener("click", function (e) {
+    autoWander = !autoWander;
+    e.currentTarget.classList.toggle("is-on", autoWander);
+    e.currentTarget.setAttribute("aria-pressed", String(autoWander));
+    applyLanguage();
+    if (autoWander) scheduleAutoWander();
+  });
+
+  document.getElementById("btnSound").addEventListener("click", function (e) {
+    soundOn = !soundOn;
+    e.currentTarget.classList.toggle("is-on", soundOn);
+    e.currentTarget.setAttribute("aria-pressed", String(soundOn));
+    applyLanguage();
+    if (soundOn) playTone("chime");
   });
 
   // --- Controls ---
-  function bind(id, state, label) {
-    document.getElementById(id).addEventListener("click", function () { play(state, label, {}); });
+  function bind(id, state, labelFn) {
+    document.getElementById(id).addEventListener("click", function () {
+      clearActiveToy();
+      if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
+      play(state, typeof labelFn === "function" ? labelFn() : labelFn, state === "sleep" ? { stickyLabel: true } : {});
+      if (state === "heart" || state === "dance" || state === "happy") playTone("pet");
+      else if (state === "jump") playTone("boing");
+    });
   }
   bind("btnWave", "wave", "Wave!");
   bind("btnCute", "cute", "Cute!");
   bind("btnJump", "jump", "Jump!");
-  bind("btnSleep", "sleep", "Sleeping — click to wake");
+  bind("btnSleep", "sleep", function () { return I18N[lang].saySleep; });
   bind("btnDance", "dance", "Dance!");
   bind("btnHappy", "happy", "Happy!");
   bind("btnThink", "think", "Think...");
   bind("btnExcited", "excited", "Excited!");
   bind("btnHeart", "heart", "Heart!");
   bind("btnBlush", "blush", "Blush!");
+
+  document.getElementById("btnTreat").addEventListener("click", spawnFishTreat);
+  document.getElementById("btnYarn").addEventListener("click", spawnYarnBall);
+  document.getElementById("btnPetNow").addEventListener("click", petMG);
   document.getElementById("btnReset").addEventListener("click", function () {
+    clearActiveToy();
+    if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
     pet.style.left = "";
     pet.style.top = "";
     pet.style.transform = "";
@@ -203,15 +673,17 @@
     setLabel(null);
   });
 
-  // Keyboard: w wave · c cute · j jump · s sleep · d dance · h happy
-  //           k think · x excited · l heart · b blush · Esc reset
   document.addEventListener("keydown", function (e) {
     var map = { w: "wave", c: "cute", j: "jump", s: "sleep", d: "dance", h: "happy", k: "think", x: "excited", l: "heart", b: "blush" };
     var key = e.key.toLowerCase();
-    if (key === "escape") { document.getElementById("btnReset").click(); }
-    else if (map[key]) { play(map[key], null, {}); }
+    if (key === "escape") document.getElementById("btnReset").click();
+    else if (key === "t") spawnFishTreat();
+    else if (key === "y") spawnYarnBall();
+    else if (key === "m") document.getElementById("btnSound").click();
+    else if (map[key]) play(map[key], null, {});
   });
 
-  // Start alive immediately.
+  applyLanguage();
   play("idle", null, {});
+  scheduleAutoWander();
 })();
