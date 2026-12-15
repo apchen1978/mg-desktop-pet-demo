@@ -591,7 +591,7 @@
     document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
     document.title = t.docTitle;
     document.getElementById("backLink").textContent = t.back;
-    document.getElementById("backLink").href = "https://paulstradecraft.com/" + (lang === "en" ? "?lang=en" : "") + "#gaming-world";
+    document.getElementById("backLink").href = "https://paulstradecraft.com/" + (lang === "en" ? "?lang=en" : "") + "#garage";
     document.getElementById("uiTitle").textContent = t.title;
     document.getElementById("uiBadge").textContent = t.badge;
     document.getElementById("uiSubtitle").textContent = t.sub;

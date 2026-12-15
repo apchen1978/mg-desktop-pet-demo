@@ -57,7 +57,7 @@
       --ink: #f3ede2;
       --muted: #a9b2c6;
       --line: rgba(255, 232, 194, 0.14);
-      --accent: #c45b1e;
+      --accent: #a94d24;
       --accent-dark: #9f4412;
       --gold: #efc46d;
       --wall-top: #1a2234;
@@ -100,7 +100,7 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      transition: background 0.35s ease, color 0.25s ease;
+      transition: background 0.25s ease;
     }
 
     /* Portfolio utility bar */
@@ -252,62 +252,78 @@
       transition: background 0.35s ease;
     }
 
-    /* Sunbeam & cozy studio window detail */
-    .stage-window {
-      position: absolute;
-      top: 16px;
-      right: 22px;
-      width: 118px;
-      height: 118px;
-      border-radius: 16px;
-      border: 2px solid color-mix(in srgb, var(--ink) 14%, transparent);
-      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.65), rgba(255, 240, 200, 0.14));
-      box-shadow: inset 0 0 22px rgba(255, 245, 215, 0.35);
-      pointer-events: none;
-      overflow: hidden;
+    /* A layered miniature desk. Scenery is decorative and cannot catch taps. */
+    .stage {
+      --sky: #f5cf92;
+      --hills: #9d9a74;
+      --far-hills: #d4aa7c;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 75% 18%, var(--sun-glow), transparent 55%),
+        linear-gradient(180deg, var(--wall-top) 0%, var(--wall-bot) 62.8%,
+          var(--desk-edge) 63%, var(--desk-top) 64%, var(--desk-bot) 100%);
     }
-    .stage-window::before,
+    html[data-theme="matcha"] .stage { --sky: #d7e5bd; --hills: #6d9276; --far-hills: #a4bb91; }
+    html[data-theme="lamp"] .stage { --sky: #22314f; --hills: #394363; --far-hills: #566082; }
+    html[data-theme="peach"] .stage { --sky: #ffd4bc; --hills: #b78182; --far-hills: #e2a49d; }
+
+    .stage-grain,
+    .stage-window,
+    .stage-beam,
+    .stage-print,
+    .stage-decor { position: absolute; pointer-events: none; }
+    .stage-grain {
+      inset: 63.4% 0 0;
+      background:
+        repeating-linear-gradient(177deg, transparent 0 12px, rgba(79, 43, 20, .08) 13px, transparent 15px 33px),
+        linear-gradient(115deg, rgba(43, 22, 15, .16), transparent 45%, rgba(255, 235, 208, .17));
+      border-top: 1px solid rgba(255, 242, 215, .38);
+    }
+    .stage-window {
+      top: 8%;
+      right: 9%;
+      width: clamp(96px, 23%, 206px);
+      height: 47%;
+      border: 5px solid color-mix(in srgb, var(--ink) 19%, var(--surface-solid));
+      border-radius: 48% 48% 7px 7px / 31% 31% 7px 7px;
+      background: linear-gradient(180deg, var(--sky), var(--wall-top));
+      overflow: hidden;
+      box-shadow: 0 4px 0 2px color-mix(in srgb, var(--ink) 14%, var(--surface-solid)),
+        0 13px 27px -14px var(--shadow-pet), inset 0 0 16px var(--sun-glow);
+    }
+    .stage-window svg { position: absolute; inset: 0; width: 100%; height: 100%; }
     .stage-window::after {
       content: "";
       position: absolute;
-      background: color-mix(in srgb, var(--ink) 12%, transparent);
-    }
-    .stage-window::before { left: 50%; top: 0; bottom: 0; width: 2px; transform: translateX(-50%); }
-    .stage-window::after { top: 52%; left: 0; right: 0; height: 2px; transform: translateY(-50%); }
-    .stage-beam {
-      position: absolute;
-      top: -20px;
-      right: -30px;
-      width: 420px;
-      height: 460px;
-      background: linear-gradient(132deg, var(--sun-glow) 0%, transparent 66%);
-      transform: skewX(-18deg);
-      pointer-events: none;
-    }
-    .stage-stars {
-      position: absolute;
       inset: 0;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.35s ease;
+      background: linear-gradient(90deg, transparent calc(50% - 1px), var(--surface-solid) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+        linear-gradient(0deg, transparent 34%, var(--surface-solid) 34% 35%, transparent 35%);
+      opacity: .65;
     }
-    html[data-theme="lamp"] .stage-stars { opacity: 1; }
-    html[data-theme="lamp"] .stage-window {
-      background: radial-gradient(circle at 35% 30%, rgba(255, 224, 150, 0.25), rgba(16, 22, 40, 0.72));
-      border-color: rgba(255, 220, 150, 0.22);
+    .stage-orb { fill: #fff4c8; }
+    .stage-night-stars { display: none; fill: #ffe9a8; }
+    html[data-theme="lamp"] .stage-orb { fill: #f3db9c; }
+    html[data-theme="lamp"] .stage-night-stars { display: initial; }
+    .stage-beam {
+      inset: 14% -8% 4% 21%;
+      background: linear-gradient(145deg, transparent 35%, var(--sun-glow) 63%, transparent 74%);
+      clip-path: polygon(71% 0, 92% 0, 65% 100%, 4% 100%);
+      opacity: .54;
     }
-
-    /* Cozy tabletop decor (left cup / plant silhouette, pointer-events none) */
-    .stage-decor {
-      position: absolute;
-      left: 22px;
-      bottom: 33%;
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-      pointer-events: none;
-      opacity: 0.9;
+    .stage-print {
+      left: 14%;
+      top: 27%;
+      width: clamp(38px, 9%, 82px);
+      aspect-ratio: 4 / 5;
+      border: 4px solid color-mix(in srgb, var(--ink) 24%, var(--surface-solid));
+      box-shadow: 0 7px 13px -7px var(--shadow-pet);
+      background: var(--surface-solid);
+      padding: 4px;
+      transform: rotate(-4deg);
     }
+    .stage-print svg { display: block; width: 100%; height: 100%; }
+    .stage-decor { left: 7%; top: 63.5%; transform: translateY(-92%); color: var(--ink); }
+    .stage-decor svg { display: block; width: clamp(82px, 21vw, 174px); height: auto; }
 
     /* HUD inside top-left of stage */
     .stage-hud {
@@ -585,14 +601,27 @@
       background: var(--pill-bg);
     }
 
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .hint { margin: 0; bottom: 12px; line-height: 1.4; }
+    .toy-btn { min-height: 44px; justify-content: center; }
+
     @media (max-width: 600px) {
       .topbar { padding: 10px 14px 0; }
       header { padding: 10px 14px 6px; }
       .stage-wrap { padding: 0 14px; }
       .panel-dock { padding: 0 14px; }
       .stage { min-height: 310px; }
-      .stage-window { width: 86px; height: 86px; top: 12px; right: 12px; }
-      .stage-decor { display: none; }
+      .stage-window { width: 88px; height: 41%; top: 16%; right: 6%; border-width: 3px; }
+      .stage-print { top: 29%; left: 10%; border-width: 3px; padding: 2px; }
+      .stage-decor { left: 3%; }
+      .stage-decor svg { width: 82px; }
+      .stage-hud { top: 10px; left: 10px; right: 10px; gap: 5px; }
+      .mood-pill { padding: 5px 8px; gap: 5px; font-size: 11px; }
+      .mood-bar { width: 35px; }
+      .title-wrap h1 { flex-wrap: wrap; gap: 4px 8px; }
+      .toy-bar { padding: 9px; }
+      .toy-actions { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hint { left: 10px; right: 10px; font-size: 11px; }
       .pet { width: 112px; height: 121px; }
       .toy-btn { padding: 8px 13px; font-size: 13px; }
       .controls button { padding: 6px 11px; font-size: 12.5px; }
@@ -606,7 +635,7 @@
 <body>
   <nav class="topbar" aria-label="作品集導覽">
     <div class="topbar-left">
-      <a class="back-link" id="backLink" href="https://paulstradecraft.com/#gaming-world">← 回 Paul's Tradecraft 作品集</a>
+      <a class="back-link" id="backLink" href="https://paulstradecraft.com/#garage">← 回 Paul's Tradecraft 作品集</a>
     </div>
     <div class="topbar-tools">
       <button type="button" class="chip-btn is-on" id="btnAuto" aria-pressed="true">🐾 自由散步：開</button>
@@ -633,25 +662,32 @@
 
   <div class="stage-wrap">
     <div class="stage" id="stage">
+      <div class="stage-grain" aria-hidden="true"></div>
       <div class="stage-beam" aria-hidden="true"></div>
-      <div class="stage-window" aria-hidden="true"></div>
-      <svg class="stage-stars" viewBox="0 0 980 420" preserveAspectRatio="none" aria-hidden="true">
-        <circle cx="845" cy="54" r="2" fill="#FFE6A8" opacity="0.8"/>
-        <circle cx="892" cy="36" r="1.5" fill="#FFE6A8" opacity="0.65"/>
-        <circle cx="870" cy="84" r="1.4" fill="#FFE6A8" opacity="0.55"/>
-        <circle cx="710" cy="48" r="1.6" fill="#FFE6A8" opacity="0.35"/>
-        <circle cx="520" cy="64" r="1.2" fill="#FFE6A8" opacity="0.28"/>
-      </svg>
-
-      <!-- Subtle cozy desk silhouette props (warm mug & mini sprout pot) -->
+      <div class="stage-window" aria-hidden="true">
+        <svg viewBox="0 0 180 140" preserveAspectRatio="xMidYMid slice">
+          <circle class="stage-orb" cx="122" cy="42" r="14"/>
+          <g class="stage-night-stars"><circle cx="65" cy="39" r="2"/><circle cx="85" cy="24" r="1.5"/><circle cx="147" cy="54" r="1"/></g>
+          <path d="M0 100Q40 56 91 92T180 74V140H0Z" fill="var(--far-hills)"/>
+          <path d="M0 116Q35 84 77 111T180 98V140H0Z" fill="var(--hills)"/>
+          <path d="M0 124Q64 99 115 124T180 117V140H0Z" fill="var(--wall-bot)" opacity=".73"/>
+        </svg>
+      </div>
+      <div class="stage-print" aria-hidden="true">
+        <svg viewBox="0 0 50 68"><path fill="var(--far-hills)" opacity=".35" d="M0 0h50v68H0z"/><circle cx="33" cy="20" r="7" fill="var(--gold)"/><path d="M3 62Q21 28 47 54v8z" fill="var(--hills)"/><path d="M22 57q-11-18 0-28 12 10 0 28" fill="var(--surface-solid)" opacity=".76"/></svg>
+      </div>
       <div class="stage-decor" aria-hidden="true">
-        <svg width="88" height="72" viewBox="0 0 88 72" fill="none">
-          <rect x="6" y="42" width="28" height="24" rx="5" fill="#8C6242" opacity="0.65"/>
-          <path d="M12 42 C12 24 28 24 28 42" fill="#5D8A66" opacity="0.72"/>
-          <circle cx="14" cy="25" r="7" fill="#73A37B" opacity="0.75"/>
-          <circle cx="25" cy="28" r="6" fill="#86B48C" opacity="0.75"/>
-          <rect x="46" y="40" width="26" height="26" rx="6" fill="#FFFDF8" fill-opacity="0.72" stroke="#6E503B" stroke-opacity="0.25" stroke-width="2"/>
-          <path d="M72 47 C79 47 79 58 72 58" stroke="#6E503B" stroke-opacity="0.25" stroke-width="2.5" stroke-linecap="round"/>
+        <svg viewBox="0 0 174 85" fill="none">
+          <ellipse cx="85" cy="78" rx="79" ry="6" fill="currentColor" opacity=".14"/>
+          <rect x="11" y="57" width="68" height="13" rx="3" fill="var(--hills)"/>
+          <rect x="17" y="46" width="65" height="11" rx="2" fill="var(--far-hills)"/>
+          <path d="M25 51h47M18 63h51" stroke="var(--surface-solid)" opacity=".55" stroke-width="2"/>
+          <path d="M50 46l8 7 7-7" fill="var(--accent)" opacity=".8"/>
+          <path d="M100 26h29v29c0 6-6 10-14 10s-15-4-15-10z" fill="var(--surface-solid)" stroke="var(--desk-edge)" stroke-width="1.5"/>
+          <ellipse cx="114.5" cy="26" rx="14.5" ry="4" fill="var(--desk-edge)"/>
+          <path d="M130 34c18-2 12 17 0 17" stroke="var(--surface-solid)" stroke-width="4"/>
+          <path d="M153 49q-15-22-25-20 10-6 21 3-7-22 6-27 9 11 3 32 10-17 16-10-1 13-17 23" fill="var(--hills)" stroke="var(--wall-bot)" stroke-width="1"/>
+          <path d="M143 48h28l-4 25h-20z" fill="var(--far-hills)" stroke="var(--desk-edge)" stroke-width="1.5"/>
         </svg>
       </div>
 
