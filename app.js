@@ -43,6 +43,14 @@
       autoOn: "🐾 自由散步：開", autoOff: "🐾 自由散步：關",
       soundOn: "🔊 音效：開", soundOff: "🔇 音效：關",
       hint: "點一下 MG 摸摸頭 · 點桌面任一處叫牠跑過來 · 也可以直接拖著走",
+      starStart: "陪 MG 找星星", starStop: "先不找了", starAgain: "再找一次",
+      starIntro: "書桌上有三顆星，慢慢找。",
+      starStep: function (count) { return "找到 " + count + "／3 顆，點下一顆星。"; },
+      starName: function (count) { return "點亮第 " + count + " 顆星"; },
+      starWin: "三顆都亮了！MG 收到了。",
+      musicPlay: "播放桌邊音樂", musicPause: "暫停桌邊音樂",
+      musicTrack: "原創小曲 · 窗邊小步舞", musicError: "這次沒能播放，再試一次。",
+      garageTitle: "逛逛其他輕科技玩具", garageGo: "去看看",
       treat: "丟小魚乾", yarn: "丟毛線球", petMe: "摸摸頭", reset: "抱回中間",
       shortcuts: "快捷鍵：T 小魚乾 · Y 毛線球 · W 揮手 · D 跳舞 · Esc 回中間",
       posesTitle: "表情與動作 · 16 種姿態（含 v2 表情包）",
@@ -74,6 +82,14 @@
       autoOn: "🐾 Free Wander: ON", autoOff: "🐾 Free Wander: OFF",
       soundOn: "🔊 Sound: ON", soundOff: "🔇 Sound: OFF",
       hint: "Tap MG to pet · Click anywhere on the desk to call MG over · Or drag around",
+      starStart: "Find stars with MG", starStop: "Stop looking", starAgain: "Find stars again",
+      starIntro: "Three little stars are hiding on the desk.",
+      starStep: function (count) { return count + " of 3 found. Tap the next star."; },
+      starName: function (count) { return "Light up star " + count; },
+      starWin: "All three stars are lit. MG loves them!",
+      musicPlay: "Play desk music", musicPause: "Pause desk music",
+      musicTrack: "Original music · A Waltz by the Window", musicError: "Music did not start. Try again.",
+      garageTitle: "Explore more light-tech toys", garageGo: "Explore",
       treat: "Fish Treat", yarn: "Yarn Ball", petMe: "Pet Head", reset: "Center MG",
       shortcuts: "Keys: T Treat · Y Yarn · W Wave · D Dance · Esc Center",
       posesTitle: "Expressions & Poses · 16 States",
@@ -465,7 +481,7 @@
 
   // --- Stage Click -> Call MG Over ---
   stage.addEventListener("pointerdown", function (e) {
-    if (e.target.closest("#pet") || e.target.closest(".stage-hud")) return;
+    if (e.target.closest("#pet") || e.target.closest(".stage-hud") || e.target.closest("#deskStar")) return;
     if (current === "sleep") { wake(); return; }
     var sr = stage.getBoundingClientRect();
     var tx = e.clientX - sr.left;
@@ -586,6 +602,75 @@
     btn.addEventListener("click", function () { applyTheme(btn.dataset.themePick); });
   });
 
+  // Optional, untimed star hunt. Existing toy/drag controls stay available.
+  var starsButton = document.getElementById("btnStars");
+  var deskStar = document.getElementById("deskStar");
+  var starTrail = [[20,73], [77,73], [35,38]];
+  var starCount = 0;
+  var starActive = false;
+  var musicButton = document.getElementById("btnMusic");
+  var deskMusic = document.getElementById("deskMusic");
+  var musicFailed = false;
+  deskMusic.volume = 0.82;
+
+  function updateExtras() {
+    var t = I18N[lang];
+    document.getElementById("starsAction").textContent = starActive ? t.starStop : (starCount === 3 ? t.starAgain : t.starStart);
+    document.getElementById("starProgress").textContent = starActive ? t.starStep(starCount) : (starCount === 3 ? t.starWin : t.starIntro);
+    if (starActive) {
+      deskStar.style.left = starTrail[starCount][0] + "%";
+      deskStar.style.top = starTrail[starCount][1] + "%";
+      deskStar.setAttribute("aria-label", t.starName(starCount + 1));
+    }
+    deskStar.hidden = !starActive;
+    document.getElementById("musicAction").textContent = deskMusic.paused ? t.musicPlay : t.musicPause;
+    document.getElementById("musicTrack").textContent = musicFailed ? t.musicError : t.musicTrack;
+    document.getElementById("garagePortal").href = "https://paulstradecraft.com/?lang=" + lang + "#garage-branch-light-tech";
+  }
+
+  starsButton.addEventListener("click", function (e) {
+    starActive = !starActive;
+    starCount = 0;
+    setLabel(null);
+    updateExtras();
+    if (starActive && e.detail === 0) deskStar.focus();
+  });
+  deskStar.addEventListener("click", function (e) {
+    if (!starActive) return;
+    var sr = stage.getBoundingClientRect(), br = deskStar.getBoundingClientRect();
+    spawnParticle(br.left - sr.left + br.width / 2, br.top - sr.top + br.height / 2, "✦", "var(--gold)");
+    starCount += 1;
+    if (starCount >= starTrail.length) {
+      starActive = false;
+      play("wave", null, {});
+      playTone("chime");
+      bumpMood(12, I18N[lang].starWin);
+      celebrateBurst();
+      if (e.detail === 0) starsButton.focus();
+    } else {
+      playTone("pet");
+    }
+    updateExtras();
+  });
+
+  musicButton.addEventListener("click", function () {
+    musicFailed = false;
+    if (deskMusic.paused) {
+      deskMusic.play().catch(function (e) {
+        if (e.name === "AbortError") return;
+        musicFailed = true;
+        updateExtras();
+      });
+    } else {
+      deskMusic.pause();
+    }
+    updateExtras();
+  });
+  deskMusic.addEventListener("play", updateExtras);
+  deskMusic.addEventListener("pause", updateExtras);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) deskMusic.pause(); });
+  window.addEventListener("pagehide", function () { deskMusic.pause(); });
+
   function applyLanguage() {
     var t = I18N[lang];
     document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
@@ -609,6 +694,7 @@
       var k = el.dataset.i18n;
       if (t[k]) el.textContent = t[k];
     });
+    updateExtras();
     Object.keys(t.poses).forEach(function (id) {
       var b = document.getElementById(id);
       if (b) b.textContent = t.poses[id];

@@ -627,6 +627,84 @@
       .controls button { padding: 6px 11px; font-size: 12.5px; }
       footer .tag { border-radius: 14px; padding: 6px 12px; font-size: 11.5px; line-height: 1.45; }
     }
+    /* A little desk game, quiet music, and the next stop in the Garage. */
+    .desk-star {
+      position: absolute;
+      z-index: 8;
+      width: 48px;
+      height: 48px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px solid #9d601c;
+      background: #fff2c4;
+      color: #774715;
+      box-shadow: 0 0 0 4px rgba(255, 228, 143, .26), 0 5px 14px rgba(40, 25, 10, .22);
+      font: 700 25px/1 system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .desk-star:hover { background: #ffdf91; }
+    .desk-star:focus-visible { outline-color: #fff7df; box-shadow: 0 0 0 6px #7e4e17; }
+    .desk-extra {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .desk-mini {
+      min-width: 0;
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+    .desk-extra .toy-btn {
+      justify-content: flex-start;
+      width: 100%;
+      border-radius: 10px;
+      padding: 8px 11px;
+      text-align: left;
+    }
+    .desk-mini p {
+      min-height: 1.35em;
+      margin: 6px 0 0;
+      font-size: 12px;
+      line-height: 1.35;
+      color: var(--muted);
+    }
+    .garage-portal {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      min-height: 68px;
+      padding: 10px 13px;
+      border-radius: 16px;
+      border: 1px solid color-mix(in srgb, var(--desk-edge) 78%, var(--ink));
+      background: linear-gradient(116deg, #193531, #254944);
+      color: #fff5df;
+      text-decoration: none;
+      box-shadow: 0 8px 20px -14px #0d211b;
+    }
+    .garage-portal:hover { background: #29544a; }
+    .garage-portal:focus-visible { outline-color: var(--accent); }
+    .portal-stamp {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 8px;
+      background: #f8dfad;
+      color: #323b29;
+      font-size: 18px;
+    }
+    .portal-eyebrow { display: block; color: #f7d78d; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+    .portal-title { display: block; margin-top: 2px; font-size: 15px; font-weight: 750; line-height: 1.2; }
+    .portal-action { font-size: 12px; font-weight: 700; color: #fff5df; }
+    @media (max-width: 600px) {
+      .desk-mini { padding: 8px; }
+      .desk-extra .toy-btn { min-height: 44px; font-size: 12px; }
+      .portal-title { font-size: 13px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .pet img, .tap-ripple, .particle { animation: none !important; }
     }
@@ -706,6 +784,9 @@
         <span class="state-label" id="stateLabel"></span>
       </div>
 
+      <button class="desk-star" id="deskStar" type="button" hidden>
+        <span aria-hidden="true">✦</span>
+      </button>
       <p class="hint" id="stageHint">點一下 MG 摸摸頭 · 點桌面任一處叫牠跑過來 · 也可以直接拖著走</p>
     </div>
   </div>
@@ -721,6 +802,25 @@
       <span style="font-size:12px;color:var(--muted)" id="shortcutHint">快捷鍵：T 小魚乾 · Y 毛線球 · W 揮手 · D 跳舞 · Esc 回中間</span>
     </div>
 
+    <div class="desk-extra">
+      <div class="desk-mini">
+        <button type="button" class="toy-btn" id="btnStars" aria-controls="deskStar"><span aria-hidden="true">✦</span><span id="starsAction">陪 MG 找星星</span></button>
+        <p id="starProgress" role="status">書桌上有三顆星，慢慢找。</p>
+      </div>
+      <div class="desk-mini">
+        <button type="button" class="toy-btn" id="btnMusic"><span aria-hidden="true">♫</span><span id="musicAction">播放桌邊音樂</span></button>
+        <p id="musicTrack" role="status">原創小曲 · 窗邊小步舞</p>
+        <audio id="deskMusic" src="assets/mg-window-waltz.mp3" preload="none" loop></audio>
+      </div>
+    </div>
+    <a class="garage-portal" id="garagePortal" href="https://paulstradecraft.com/?lang=zh#garage-branch-light-tech">
+      <span class="portal-stamp" aria-hidden="true">◇</span>
+      <span>
+        <span class="portal-eyebrow">DIGITAL GARAGE</span>
+        <span class="portal-title" data-i18n="garageTitle">逛逛其他輕科技玩具</span>
+      </span>
+      <span class="portal-action"><span data-i18n="garageGo">去看看</span> <span aria-hidden="true">→</span></span>
+    </a>
     <div class="poses-box">
       <div class="poses-head">
         <span class="poses-title" id="posesTitle">表情與動作 · 16 種姿態（含 v2 表情包）</span>
@@ -745,6 +845,6 @@
     <span id="footerNote">網頁互動迷你版（原作為 Python + PySide6 桌面常駐寵物）· 音效與狀態皆在瀏覽器本地運算。</span>
   </footer>
 
-  <script src="app.js?v=20261214-cozy1"></script>
+  <script src="app.js?v=20261215-starlight1"></script>
 </body>
 </html>
