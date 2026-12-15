@@ -601,7 +601,7 @@
       background: var(--pill-bg);
     }
 
-    button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    button:focus-visible, a:focus-visible, #pet:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     .hint { margin: 0; bottom: 12px; line-height: 1.4; }
     .toy-btn { min-height: 44px; justify-content: center; }
 
@@ -705,8 +705,13 @@
       .portal-title { font-size: 13px; }
     }
 
+    @media (max-width: 600px), (hover: none) and (pointer: coarse) {
+      #shortcutHint { display: none; }
+      .chip-btn, .theme-pill, .controls button, .back-link { min-height: 44px; }
+      .back-link { display: inline-flex; align-items: center; }
+    }
     @media (prefers-reduced-motion: reduce) {
-      .pet img, .tap-ripple, .particle { animation: none !important; }
+      .pet, .pet img, .tap-ripple, .particle { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
@@ -778,7 +783,7 @@
         <div class="mood-pill" id="petCounterPill">✨ <span id="petCountLabel">已互動 0 次</span></div>
       </div>
 
-      <div class="pet" id="pet" role="img" aria-label="MG desktop pet">
+      <div class="pet" id="pet" role="button" tabindex="0" aria-label="摸摸 MG 或叫醒牠">
         <div class="pet-shadow" aria-hidden="true"></div>
         <img id="petImg" alt="" draggable="false" />
         <span class="state-label" id="stateLabel"></span>
